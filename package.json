@@ -1,0 +1,47 @@
+{
+  "name": "places-overture",
+  "version": "0.0.3",
+  "description": "Search Overture Maps by name or coordinates and query local place data with VaultQuery.",
+  "main": "main.js",
+  "scripts": {
+    "lint": "eslint src package.json manifest.json versions.json",
+    "dev": "node esbuild.config.mjs",
+    "build": "npm run typecheck && npm run bundle",
+    "typecheck": "tsc --noEmit --pretty false --skipLibCheck",
+    "watch": "node esbuild.config.mjs watch",
+    "bundle": "node esbuild.config.mjs production",
+    "format": "node ../../vaultquery-tests/scripts/lint.mjs --format-only --repo . --fix",
+    "format:check": "node ../../vaultquery-tests/scripts/lint.mjs --format-only --repo ."
+  },
+  "keywords": [],
+  "author": "Bob Stanton",
+  "license": "AGPL-3.0-only",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@eslint/json": "^2.1.2",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/parser": "^8.77.0",
+    "esbuild": "^0.28.2",
+    "esbuild-plugin-inline-worker": "^0.1.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "obsidian": "1.16.0",
+    "tslib": "2.9.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vaultquery": "git+https://github.com/bobstanton/vaultquery.git#d548b6f306c5ac1525a53d25bdba97ca3ba16210"
+  },
+  "dependencies": {
+    "hyparquet": "^1.35.3",
+    "places-shared": "git+https://github.com/bobstanton/places-shared.git#0.0.3"
+  },
+  "overrides": {
+    "eslint-plugin-n": {
+      "minimatch": "11.0.13"
+    },
+    "typescript": "6.0.3",
+    "obsidian": "1.16.0",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.13"
+  }
+}
