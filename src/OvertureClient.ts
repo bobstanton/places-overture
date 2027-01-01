@@ -1,12 +1,13 @@
 import type { IPlaceExtensionSettings } from 'places-shared/settings';
 import { loggedRequestUrl } from 'places-shared/utils';
-import { asRecord, formatProviderApiError, tryParseProviderErrorJson } from 'places-shared/services';
+import { ProviderRateLimitTracker, asRecord, formatProviderApiError, tryParseProviderErrorJson } from 'places-shared/services';
 import { overtureFeatures, type OvertureFeature } from './OvertureResults';
 
 export const OVERTURE_BASE_URL = 'https://api.overturemapsapi.com';
 const CACHE_DURATION_MS = 15 * 60 * 1000;
 
 export class OvertureClient {
+  private readonly quota = new ProviderRateLimitTracker(60000, "overture");
   private cache = new Map<string, { expiresAt: number; features: OvertureFeature[] }>();
   private pending = new Map<string, Promise<OvertureFeature[]>>();
   private blocked = new Map<string, { until: number; message: string }>();
@@ -61,12 +62,19 @@ export class OvertureClient {
       url, method: 'GET', headers: { 'x-api-key': apiKey, Accept: 'application/json' }, throw: false,
     });
 
+    const headers = Object.fromEntries(Object.entries(response.headers).map(([key, value]) => [key.toLowerCase(), value]));
+    this.quota.recordResponse("Search", response.status, {
+      "x-ratelimit-limit": headers["x-quota-limit"],
+      "x-ratelimit-remaining": headers["x-quota-remaining"],
+      "x-ratelimit-reset": headers["x-quota-reset"],
+      "retry-after": headers["retry-after"],
+    });
+
     if (response.status >= 400) {
       const json = tryParseProviderErrorJson(response.text);
       const message = formatProviderApiError({ provider: 'Overture Maps', operation: path === '/addresses' ? 'reverse search' : 'name search', status: response.status, json, text: response.text });
 
       if (response.status === 429) {
-        const headers = Object.fromEntries(Object.entries(response.headers).map(([key, value]) => [key.toLowerCase(), value]));
         const retryAfter = headers['retry-after'];
         const seconds = Number(retryAfter);
         const reset = Number(headers['x-quota-reset']);

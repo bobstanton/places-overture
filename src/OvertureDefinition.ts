@@ -18,7 +18,7 @@ export const KEY_DETAILS = {
   minConfidence: 'Minimum score from 0 to 1. Omits places without a score.',
   includeSources: 'Keep raw source records as JSON. Attribution is always included.',
   excludeClosed: 'Skip permanently closed places.',
-  removeDuplicates: 'Remove duplicate places before saving the table',
+  removeDuplicates: 'Merge matches by contact details or nearby addresses. Prefer a phone number, then higher confidence.',
   duplicateRadius: 'Maximum distance for approximate matches',
   maxDownloadMiB: 'Limit data downloaded per refresh, before filtering.',
   maxSnapshotMiB: 'Limit filtered results before SQL runs.',

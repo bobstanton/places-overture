@@ -65,12 +65,12 @@ export default class OverturePlugin extends Plugin implements IPlacePluginExtens
       getValue: key => key === 'includeInSearchesWithoutArea' ? settings[key] === 'true' : settings[key],
       items: [
         apiKeySettingItem('Overture Maps'),
+        baseUrlSettingItem(OVERTURE_BASE_URL),
+        countrySettingItem({ single: true }),
         {
           name: 'Include in searches without a map area',
           control: { type: 'toggle', key: 'includeInSearchesWithoutArea' },
         },
-        countrySettingItem({ single: true }),
-        baseUrlSettingItem(OVERTURE_BASE_URL),
       ],
     };
   }
